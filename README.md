@@ -1,247 +1,151 @@
 <div align="center">
-<img src="https://capsule-render.vercel.app/api?type=venom&color=0:0f0c29,50:302b63,100:24243e&height=250&section=header&text=Aditya%20Jaiswal&fontSize=70&fontColor=ffffff&animation=fadeIn&fontAlignY=45&desc=[%20Chasing%20:%20AI%20Engineer%20]%20%E2%80%A2%20MLOps%20Architect%20%E2%80%A2%20XAI%20Builder&descAlignY=65&descColor=c4b5fd&descSize=19" width="100%"/>
-</div>
 
-<div align="center">
-
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=18&duration=2600&pause=800&color=A78BFA&center=true&vCenter=true&width=720&lines=🧠+train+models+—+making+them+explainable;+Bridging+the+Explainability-Action+Gap+since+2026;⚡+XGBoost+%7C+FastAPI+%7C+Docker+%7C+KernelSHAP+%7C;🎓+B.Tech+AI+%26+DS+%40+Gati+Shakti+Vishwavidyalaya;+Ship+always.)](https://git.io/typing-svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/banner.svg?v=1">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg?v=1">
+  <img src="./assets/banner.svg?v=1" alt="Aditya Jaiswal — 1-Bit AI Systems Banner" width="100%">
+</picture>
 
 <br/>
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/19adityakumar)
-[![Gmail](https://img.shields.io/badge/Gmail-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jaiswalaadi193919@gmail.com)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AdityaJaiswal440)
-[![HuggingFace](https://img.shields.io/badge/🤗%20HF%20Spaces-FFD21E?style=for-the-badge)](https://huggingface.co)
-[![Profile Views](https://komarev.com/ghpvc/?username=AdityaJaiswal440&color=7c3aed&style=for-the-badge&label=PROFILE+VIEWS)](https://github.com/AdityaJaiswal440)
+<a href="https://www.linkedin.com/in/19adityajaiswal/"><img src="https://img.shields.io/badge/LinkedIn-connect-22d3ee?style=for-the-badge&logo=linkedin&logoColor=22d3ee&labelColor=0b0f17" alt="LinkedIn"/></a>
+<a href="https://neral-ai.streamlit.app"><img src="https://img.shields.io/badge/Neral_AI-live_demo-34d399?style=for-the-badge&logo=streamlit&logoColor=34d399&labelColor=0b0f17" alt="Neral AI Live"/></a>
+<a href="https://x.com/adiflowss"><img src="https://img.shields.io/badge/X-@adiflowss-e2e8f0?style=for-the-badge&logo=x&logoColor=f8fafc&labelColor=0b0f17" alt="X"/></a>
+<a href="mailto:jaiswalaadi193919@gmail.com"><img src="https://img.shields.io/badge/Email-ping_me-fb7185?style=for-the-badge&logo=gmail&logoColor=fb7185&labelColor=0b0f17" alt="Email"/></a>
+<img src="https://komarev.com/ghpvc/?username=AdityaJaiswal440&style=for-the-badge&color=22d3ee&labelColor=0b0f17" alt="Profile views"/>
 
 </div>
 
----
-
-## ❯ whoami
-
-```console
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║   $ cat /etc/aditya.conf                                             ║
-║                                                                      ║
-║   NAME        →  Aditya Jaiswal                                      |
-║   DEGREE      →  B.Tech · AI & Data Science · GSV Vadodara           ║
-║   TIMELINE    →  Aug 2024 ──────────────────────▶ Jun 2028          ║                                       ║
-║   LOCATION    →  Vadodara, Gujarat, India  🇮🇳                        ║
-║                                                                      ║
-║   MISSION     →  Make AI not just intelligent, but interpretable.    ║
-║                                                                      ║
-║   FOCUS       →  ML  |  MLOps  |  REST APIs  |  NLP  | DL          ║
-║   BUILDING    →  Neral-AI v6.1 — Diagnostic Intelligence Platform    ║
-║   OPEN TO     →  Internships · Research · Open Source Collabs        ║
-║                                                                      ║
-║                  I debug code AND chord progressions.                ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
-
----
-
-## ❯ tech.stack
+<br/>
 
 <div align="center">
-
-### Languages
-[![My Skills](https://skillicons.dev/icons?i=python,cpp,java,c,mysql&theme=dark)](https://skillicons.dev)
-
-### AI · ML · XAI
-[![My Skills](https://skillicons.dev/icons?i=sklearn&theme=dark)](https://skillicons.dev)
-&nbsp;
-![XGBoost](https://img.shields.io/badge/XGBoost-FF6600?style=flat-square&logo=xgboost&logoColor=white&labelColor=1a1a2e)
-![KernelSHAP](https://img.shields.io/badge/KernelSHAP-7C3AED?style=flat-square&logoColor=white&labelColor=1a1a2e)
-![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat-square&logo=pandas&logoColor=white&labelColor=1a1a2e)
-![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat-square&logo=numpy&logoColor=white&labelColor=1a1a2e)
-![Explainable AI](https://img.shields.io/badge/Explainable_AI-6C3483?style=flat-square&logoColor=white&labelColor=1a1a2e)
-
-### MLOps · Deployment
-[![My Skills](https://skillicons.dev/icons?i=fastapi,docker,git,linux&theme=dark)](https://skillicons.dev)
-&nbsp;
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white&labelColor=1a1a2e)
-![HuggingFace](https://img.shields.io/badge/HF%20Spaces-FFD21E?style=flat-square&logo=huggingface&logoColor=black&labelColor=1a1a2e)
-![REST API](https://img.shields.io/badge/REST_Gateway-009688?style=flat-square&logoColor=white&labelColor=1a1a2e)
-
-### Systems · Infrastructure
-[![My Skills](https://skillicons.dev/icons?i=github,mysql,ubuntu&theme=dark)](https://skillicons.dev)
-&nbsp;
-![JDBC](https://img.shields.io/badge/JDBC-007396?style=flat-square&logo=java&logoColor=white&labelColor=1a1a2e)
-![YAML](https://img.shields.io/badge/YAML-CB171E?style=flat-square&logo=yaml&logoColor=white&labelColor=1a1a2e)
-![JSON](https://img.shields.io/badge/JSON-000000?style=flat-square&logo=json&logoColor=white&labelColor=1a1a2e)
-
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/field-unit.svg?v=1">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/field-unit-light.svg?v=1">
+  <img src="./assets/field-unit.svg?v=1" alt="Aditya Jaiswal — AJ-440 Neural Field Unit" width="660">
+</picture>
 </div>
 
----
+<br/>
 
-## ❯ projects.flagship
+## `> whoami`
 
-<div align="center">
-
-### 🧠 Neral-AI — Distributed Diagnostic Intelligence Platform v6.1
-
-[![Neral-AI](https://github-readme-stats.vercel.app/api/pin/?username=AdityaJaiswal440&repo=Neral-AI-Platform&theme=tokyonight&hide_border=true&bg_color=0d1117&title_color=a78bfa&icon_color=7c3aed&text_color=c9d1d9)](https://github.com/AdityaJaiswal440/Neral-AI-Platform)
-
-</div>
-
-```
- ARCHITECTURE OVERVIEW
- ─────────────────────────────────────────────────────────────────────────
-
-  [Raw Input Data]
-       │
-       ▼
-  ┌─────────────────────────────────┐
-  │   sklearn.Pipeline              │  ← One-Hot Encoding + Feature Eng.
-  │   (Index Displacement FIXED ✓)  │     1:1 data integrity guaranteed
-  └──────────────┬──────────────────┘
-                 │
-                 ▼
-  ┌─────────────────────────────────┐
-  │  Harmonically Terminated        │  ← γ = 0.1 | λ = 1.0
-  │  XGBoost Core v6.1              │     F1-Macro Score: 85.0% ✦
-  └──────────────┬──────────────────┘
-                 │
-                 ▼
-  ┌─────────────────────────────────┐
-  │  KernelSHAP  →  Atomic Force    │  ← Explainability-Action Gap (EAG)
-  │  Log Generator                  │     BRIDGED ✓
-  └──────────────┬──────────────────┘
-                 │
-                 ▼
-  ┌─────────────────────────────────┐
-  │  FastAPI / Streamlit            │  ← Fail-Closed environment guards
-  │  REST Gateway (Decoupled)       │     Hosted: Hugging Face Spaces ☁️
-  └─────────────────────────────────┘
-
- IMPACT: Opaque risk scores → Actionable enterprise retention intelligence
- ─────────────────────────────────────────────────────────────────────────
+```yaml
+name: Aditya Jaiswal
+handle: "@AdityaJaiswal440"
+education: B.Tech in AI & Data Science
+university: Gati Shakti Vishwavidyalaya (GSV), Vadodara (Aug 2024 – Jun 2028)
+focus:
+  - Explainable AI & Atomic SHAP Alignment
+  - Deterministic 100K-Scale Offline Retrieval & Ranking
+  - Multimodal Mobility AI & Real-Time Spatial Systems
+  - Autonomous Code Remediation & Production MLOps
+hackathons:
+  - Adobe India Hackathon
+  - IndiaRuns Hackathon (Redrob Track 01)
+  - Tata Innovent
+  - Odoo Hackathon
+philosophy: >
+  I often do talk to myself.
+  Rhetoric interpretation of the world is the biggest lie.
+off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast of music.
 ```
 
 ---
 
 <div align="center">
 
-### Other Projects
-
-[![BTC Pipeline](https://github-readme-stats.vercel.app/api/pin/?username=AdityaJaiswal440&repo=btc-signal-mlops-task&theme=tokyonight&hide_border=true&bg_color=0d1117&title_color=a78bfa&icon_color=7c3aed&text_color=c9d1d9)](https://github.com/AdityaJaiswal440/btc-signal-mlops-task)
-[![SAFAR](https://github-readme-stats.vercel.app/api/pin/?username=AdityaJaiswal440&repo=SAFAR_Travel_Planner&theme=tokyonight&hide_border=true&bg_color=0d1117&title_color=a78bfa&icon_color=7c3aed&text_color=c9d1d9)](https://github.com/AdityaJaiswal440/SAFAR_Travel_Planner)
-
-[![VoxSnake](https://github-readme-stats.vercel.app/api/pin/?username=AdityaJaiswal440&repo=VoxSnake&theme=tokyonight&hide_border=true&bg_color=0d1117&title_color=a78bfa&icon_color=7c3aed&text_color=c9d1d9)](https://github.com/AdityaJaiswal440/VoxSnake)
-
-</div>
-
----
-
-## ❯ github.stats
-
-<div align="center">
-
-<img height="180em" src="https://github-readme-stats.vercel.app/api?username=AdityaJaiswal440&show_icons=true&theme=tokyonight&count_private=true&hide_border=true&bg_color=0d1117&title_color=a78bfa&icon_color=7c3aed&text_color=c9d1d9&ring_color=7c3aed"/>
-&nbsp;
-<img height="180em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=AdityaJaiswal440&layout=compact&langs_count=8&theme=tokyonight&hide_border=true&bg_color=0d1117&title_color=a78bfa&text_color=c9d1d9"/>
-
-</div>
-
-<div align="center">
-
-[![GitHub Streak](https://streak-stats.demolab.com?user=AdityaJaiswal440&theme=tokyonight-duo&hide_border=true&background=0d1117&ring=a78bfa&fire=ff6b6b&currStreakLabel=a78bfa&sideLabels=a78bfa&dates=8b949e)](https://git.io/streak-stats)
-
-</div>
-
----
-
-## ❯ trophies
-
-<div align="center">
-
-[![Trophy](https://github-profile-trophy.vercel.app/?username=AdityaJaiswal440&theme=tokyonight&no-frame=true&no-bg=true&margin-w=6&column=7)](https://github.com/ryo-ma/github-profile-trophy)
-
-</div>
-
----
-
-## ❯ contributions.snake
-
-<div align="center">
-
-<!-- 
-  SETUP: Add the GitHub Action below (.github/workflows/snake.yml)
-  to auto-generate this snake every 24h from your contributions.
--->
+### `> telemetry.live`
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdityaJaiswal440/AdityaJaiswal440/output/github-contribution-grid-snake-dark.svg"/>
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AdityaJaiswal440/AdityaJaiswal440/output/github-contribution-grid-snake.svg"/>
-  <img alt="Contribution Snake" src="https://raw.githubusercontent.com/AdityaJaiswal440/AdityaJaiswal440/output/github-contribution-grid-snake-dark.svg" width="100%"/>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/stats.svg?v=1">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/stats-light.svg?v=1">
+  <img src="./assets/stats.svg?v=1" alt="GitHub Live Telemetry" width="49%">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/langs.svg?v=1">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/langs-light.svg?v=1">
+  <img src="./assets/langs.svg?v=1" alt="Source Code Stack" width="49%">
+</picture>
+
+<sub>Auto-synced every 12h via GitHub Actions directly from GitHub GraphQL (no rate-limited third-party Vercel widgets).</sub>
+
+### `> engineering.trophies`
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/trophies.svg?v=1">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/trophies-light.svg?v=1">
+  <img src="./assets/trophies.svg?v=1" alt="Engineering Milestones" width="100%">
 </picture>
 
 </div>
 
----
+<br/>
 
-## ❯ activity.graph
+## `> flagship.systems`
 
-<div align="center">
+| System | Role | Architecture &amp; Stack | Verified Impact |
+|---|---|---|---|
+| **[Neral-AI-Platform](https://github.com/AdityaJaiswal440/Neral-AI-Platform)** | Lead Architect | Closes `ColumnTransformer` **Index Displacement** via **Atomic SHAP Alignment** (`get_feature_names_out()` bijection), cost-sensitive XGBoost (`spw=10`), Fail-Closed FastAPI + Streamlit Docker gateway | **99.99% Recall / 96.4% F1** (Aviation) · **84.3% Recall / 0.89 PR-AUC** (E-comm) · [Live App](https://neral-ai.streamlit.app) |
+| **[TensorRank-IndiaRuns](https://github.com/AdityaJaiswal440/TensorRank-IndiaRuns)** | Core Author · `4★` | `rank_bm25` + `all-MiniLM-L6-v2` + HyDE + **RRF (`k=60`)**, **36-rule structural fraud detector**, entity-grounded procedural justifications | Ranks **100,000 candidates** in **&lt;3 min**, CPU-only, `--network none`, **&lt;4–9 GB RAM** |
+| **[Intelligent-Transportation-System-Project](https://github.com/Coder-Aayush26/Intelligent-Transportation-System-Project)** | Major Contributor (**18 commits**) · `3★` | Stage-1 **Gemini Vision + Pillow** screening, **6-factor confidence engine**, **100m Haversine clustering**, proximity radar, consensus resolution, **VAPID Web Push** | Full-stack FastAPI + MongoDB + React 19 GIS platform with **11 test suites** &amp; **2 km** spatial push |
+| **[Self-Maintaining-APIs](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs)** | Deployment Fork | 4-stage YC RFS **API Change Agent** (`Changelog → AST Scan → Minimal Diff → Auto PR`) via Groq/Gemini/Anthropic + SSE; Vercel/Render CORS &amp; routing | End-to-end Stripe `Charge → PaymentIntent` migration with zero-key mock + live PR mode |
 
-[![Activity Graph](https://github-readme-activity-graph.vercel.app/graph?username=AdityaJaiswal440&bg_color=0d1117&color=a78bfa&line=7c3aed&point=c4b5fd&area=true&area_color=7c3aed&hide_border=true&radius=8&custom_title=Aditya's%20Contribution%20Graph)](https://github.com/ashutosh00710/github-readme-activity-graph)
+<br/>
 
-</div>
+### `> recently.shipped` *(Auto-Updated)*
 
----
+<!-- RECENT_SHIPPED_START -->
+| Date | System | Commit | Change |
+| :--- | :--- | :---: | :--- |
+| `2026-11-20` | **[Intelligent-Transportation-System-Project](https://github.com/Coder-Aayush26/Intelligent-Transportation-System-Project)** | [`2065a04`](https://github.com/Coder-Aayush26/Intelligent-Transportation-System-Project/commit/2065a04) | feat: implement multi-citizen consensus resolution, authority o… |
+| `2026-09-13` | **[Self-Maintaining-APIs](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs)** | [`4f67130`](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs/commit/4f67130) | Update frontend SSE URL and add backend CORS for Render |
+| `2026-06-27` | **[TensorRank-IndiaRuns](https://github.com/AdityaJaiswal440/TensorRank-IndiaRuns)** | [`5477ea8`](https://github.com/AdityaJaiswal440/TensorRank-IndiaRuns/commit/5477ea8) | fix: enforce recent production coding constraints and optimize… |
+| `2026-04-20` | **[Neral-AI-Platform](https://github.com/AdityaJaiswal440/Neral-AI-Platform)** | [`d2d234c`](https://github.com/AdityaJaiswal440/Neral-AI-Platform/commit/d2d234c) | docs: add deployment/LinkedIn URLs and update license to Apache… |
+<!-- RECENT_SHIPPED_END -->
 
-## ❯ Till Date:
+<br/>
 
-<div align="center">
-
-| Badge | Tasks | Context |
-|:---:|---|---|
-| 🤗 | **HuggingFace Live Deployment** | Neral-AI Platform hosted & accessible |
-| 🥉 | **Code Debugging Race** | Competitive event · GSV · Feb 2025 |
-| 🎸 | **Musical Geek**  | Vocalist · Guitarist · Composer |
-| 🐙 | **Pull Shark** | GitHub Achievement Unlocked |
-| 📚 | **GitHub Daily Tracker — Open Source** | DSA + ML learning journey, public repos |
-
-</div>
-
----
-
-## ❯ philosophy
+## `> tech.stack`
 
 <div align="center">
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                                                                  │
-│   "A model that can't explain itself is a black box.            │
-│    A black box in production is a liability.                     │
-│    I build the bridge between the two."                          │
-│                                                                  │
-│                                                                  │
-│                                                                  │
-└─────────────────────────────────────────────────────────────────┘
-```
+**AI · ML · Retrieval**
+![Python](https://img.shields.io/badge/Python-0b0f17?style=for-the-badge&logo=python&logoColor=22d3ee)
+![PyTorch](https://img.shields.io/badge/PyTorch-0b0f17?style=for-the-badge&logo=pytorch&logoColor=fb7185)
+![XGBoost](https://img.shields.io/badge/XGBoost-0b0f17?style=for-the-badge&logo=xgboost&logoColor=34d399)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-0b0f17?style=for-the-badge&logo=scikitlearn&logoColor=22d3ee)
+![KernelSHAP](https://img.shields.io/badge/KernelSHAP-0b0f17?style=for-the-badge&logoColor=f8fafc)
+![HuggingFace](https://img.shields.io/badge/HuggingFace-0b0f17?style=for-the-badge&logo=huggingface&logoColor=22d3ee)
+![Gemini](https://img.shields.io/badge/Gemini_Vision-0b0f17?style=for-the-badge&logo=googlegemini&logoColor=34d399)
 
-*Also: I find the same satisfaction resolving a merge conflict and a chord progression.*
-*Both demand precision. Both feel like magic when they click.* 
+**Systems · APIs · Infra**
+![FastAPI](https://img.shields.io/badge/FastAPI-0b0f17?style=for-the-badge&logo=fastapi&logoColor=34d399)
+![Docker](https://img.shields.io/badge/Docker-0b0f17?style=for-the-badge&logo=docker&logoColor=22d3ee)
+![MongoDB](https://img.shields.io/badge/MongoDB-0b0f17?style=for-the-badge&logo=mongodb&logoColor=34d399)
+![React](https://img.shields.io/badge/React_19-0b0f17?style=for-the-badge&logo=react&logoColor=22d3ee)
+![Streamlit](https://img.shields.io/badge/Streamlit-0b0f17?style=for-the-badge&logo=streamlit&logoColor=fb7185)
+![Linux](https://img.shields.io/badge/Linux-0b0f17?style=for-the-badge&logo=linux&logoColor=f8fafc)
+![Git](https://img.shields.io/badge/Git-0b0f17?style=for-the-badge&logo=git&logoColor=fb7185)
 
 </div>
 
----
+<br/>
 
 <div align="center">
 
-**📬 Let's build something extraordinary together**
+### `> contribution.grid`
 
-[![Connect](https://img.shields.io/badge/Connect_on_LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/19adityakumar)
-[![Mail](https://img.shields.io/badge/Drop_a_Mail-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:jaiswalaadi193919@gmail.com)
-[![GitHub](https://img.shields.io/badge/Explore_my_GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AdityaJaiswal440)
-
-*Open to internships · research collaborations · open source projects*
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdityaJaiswal440/AdityaJaiswal440/output/github-contribution-grid-snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/AdityaJaiswal440/AdityaJaiswal440/output/github-contribution-grid-snake.svg">
+  <img src="https://raw.githubusercontent.com/AdityaJaiswal440/AdityaJaiswal440/output/github-contribution-grid-snake-dark.svg" alt="Contribution snake animation" width="100%">
+</picture>
 
 </div>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:24243e,50:302b63,100:0f0c29&height=140&section=footer" width="100%"/>
+<br/>
+
+<div align="center">
+<sub><code>// ship deterministic systems. debug chord progressions.</code></sub>
+</div>
