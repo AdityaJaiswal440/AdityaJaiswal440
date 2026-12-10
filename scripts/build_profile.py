@@ -573,8 +573,8 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
 
     <g clip-path="url(#crtClip_{m})">
       <g mask="url(#reveal_{m})">
-        <!-- Base 1-bit dithered portrait -->
-        <image x="836" y="124" width="320" height="320" href="{b64_main}" style="image-rendering:pixelated"/>
+        <!-- Base 1-bit dithered portrait (rose) -->
+        <image x="836" y="124" width="320" height="320" href="{b64_rose}" style="image-rendering:pixelated"/>
         <!-- Chromatic RGB glitch ghost slices flashing cleanly -->
         <image x="831" y="124" width="320" height="320" href="{b64_cyan}" opacity="0" style="image-rendering:pixelated">
           <animate attributeName="opacity" values="0;0;0.85;0;0.65;0;0" keyTimes="0;0.74;0.755;0.77;0.785;0.80;1" dur="6.2s" repeatCount="indefinite"/>
@@ -770,7 +770,7 @@ def render_field_unit(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str) 
       <!-- 1-Bit portrait thumbnail on OLED left -->
       <rect x="104" y="86" width="98" height="98" rx="10" fill="none" stroke="#22d3ee" stroke-opacity="0.6" stroke-width="1.5"/>
       <g clip-path="url(#miniAvClip_{m})">
-        <image x="106" y="88" width="94" height="94" href="{b64_main}" style="image-rendering:pixelated"/>
+        <image x="106" y="88" width="94" height="94" href="{b64_cyan}" style="image-rendering:pixelated"/>
         <image x="103" y="88" width="94" height="94" href="{b64_cyan}" opacity="0" style="image-rendering:pixelated">
           <animate attributeName="opacity" values="0;0;0.8;0;0" keyTimes="0;0.82;0.84;0.86;1" dur="5.5s" repeatCount="indefinite"/>
         </image>
