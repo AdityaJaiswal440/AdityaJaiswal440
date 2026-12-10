@@ -273,16 +273,16 @@
     <!-- Bottom-Right Live Telemetry Strip -->
     <rect x="804" y="542" width="384" height="100" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
     <text x="824" y="568" font-family="Consolas,monospace" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#0284c7">VERIFIED GITHUB TELEMETRY (12M)</text>
-    <text x="824" y="602" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="800" fill="#09090b">623</text>
+    <text x="824" y="602" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="800" fill="#09090b">624</text>
     <text x="824" y="622" font-family="Consolas,monospace" font-size="10" fill="#64748b">CONTRS</text>
 
-    <text x="920" y="602" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="800" fill="#0284c7">586</text>
+    <text x="920" y="602" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="800" fill="#0284c7">442</text>
     <text x="920" y="622" font-family="Consolas,monospace" font-size="10" fill="#64748b">COMMITS</text>
 
-    <text x="1020" y="602" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="800" fill="#059669">92d</text>
+    <text x="1020" y="602" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="800" fill="#059669">93d</text>
     <text x="1020" y="622" font-family="Consolas,monospace" font-size="10" fill="#64748b">ACTIVE</text>
 
-    <text x="1104" y="602" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="800" fill="#e11d48">121</text>
+    <text x="1104" y="602" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="24" font-weight="800" fill="#e11d48">120</text>
     <text x="1104" y="622" font-family="Consolas,monospace" font-size="10" fill="#64748b">PEAK/DAY</text>
   </g>
 </svg>
