@@ -113,11 +113,14 @@ class Telemetry:
     total_issues: int
     active_days: int
     longest_streak: int
+    current_streak: int
     peak_count: int
     peak_date: str
     flagship_stars: int
     languages: list[LangStat]
     recent_commits: list[CommitItem]
+    calendar_weeks: list[list[tuple[int, str]]]
+    weekday_totals: list[int]
 
 
 def esc(val: object) -> str:
@@ -199,8 +202,19 @@ def fetch_telemetry(stats_cache: Path | None = None, commits_cache: Path | None 
 
     user = raw_stats["data"]["user"]
     cc = user["contributionsCollection"]
-    days = [d for w in cc["contributionCalendar"]["weeks"] for d in w["contributionDays"]]
+    weeks_raw = cc["contributionCalendar"]["weeks"]
+    days = [d for w in weeks_raw for d in w["contributionDays"]]
+    calendar_weeks = [
+        [(int(d["contributionCount"]), str(d["date"])) for d in w["contributionDays"]]
+        for w in weeks_raw
+    ]
     active_days = sum(1 for d in days if d["contributionCount"] > 0)
+
+    weekday_totals = [0] * 7
+    for w in weeks_raw:
+        for idx, d in enumerate(w["contributionDays"]):
+            if idx < 7:
+                weekday_totals[idx] += int(d["contributionCount"])
 
     longest, running = 0, 0
     for d in days:
@@ -209,6 +223,16 @@ def fetch_telemetry(stats_cache: Path | None = None, commits_cache: Path | None 
             longest = max(longest, running)
         else:
             running = 0
+
+    current_streak = 0
+    for d in reversed(days):
+        if d["contributionCount"] > 0:
+            current_streak += 1
+        elif current_streak == 0:
+            continue
+        else:
+            break
+
     peak_day = max(days, key=lambda d: d["contributionCount"], default={"contributionCount": 0, "date": ""})
 
     # Aggregate pure source code bytes (exclude Jupyter JSON cell bloat)
@@ -290,11 +314,14 @@ def fetch_telemetry(stats_cache: Path | None = None, commits_cache: Path | None 
         total_issues=int(cc["totalIssueContributions"]),
         active_days=active_days,
         longest_streak=longest,
+        current_streak=current_streak,
         peak_count=int(peak_day["contributionCount"]),
         peak_date=str(peak_day["date"]),
         flagship_stars=flagship_stars,
         languages=languages,
         recent_commits=recent,
+        calendar_weeks=calendar_weeks,
+        weekday_totals=weekday_totals,
     )
 
 
@@ -988,6 +1015,228 @@ def render_trophies(p: Palette, tel: Telemetry) -> str:
 </svg>"""
 
 
+def _iso_voxel(
+    cx: float,
+    cy: float,
+    hw: float,
+    hh: float,
+    height: float,
+    top_c: str,
+    left_c: str,
+    right_c: str,
+    stroke_c: str = "",
+    delay: float = 0.0,
+) -> str:
+    """Render a 3-face isometric voxel prism centered at ground (cx, cy)."""
+    yt = cy - height
+    top_pts = f"{cx:.1f},{yt - hh:.1f} {cx + hw:.1f},{yt:.1f} {cx:.1f},{yt + hh:.1f} {cx - hw:.1f},{yt:.1f}"
+    left_pts = f"{cx - hw:.1f},{yt:.1f} {cx:.1f},{yt + hh:.1f} {cx:.1f},{cy + hh:.1f} {cx - hw:.1f},{cy:.1f}"
+    right_pts = f"{cx:.1f},{yt + hh:.1f} {cx + hw:.1f},{yt:.1f} {cx + hw:.1f},{cy:.1f} {cx:.1f},{cy + hh:.1f}"
+    st = f' stroke="{stroke_c}" stroke-width="0.45"' if stroke_c else ""
+    anim = (
+        f'<animate attributeName="opacity" from="0" to="1" begin="{delay:.2f}s" dur="0.32s" fill="freeze"/>'
+        if delay > 0
+        else ""
+    )
+    op = ' opacity="0"' if delay > 0 else ""
+    return (
+        f'<g{op}>{anim}'
+        f'<polygon points="{left_pts}" fill="{left_c}"{st}/>'
+        f'<polygon points="{right_pts}" fill="{right_c}"{st}/>'
+        f'<polygon points="{top_pts}" fill="{top_c}"{st}/>'
+        f'</g>'
+    )
+
+
+def render_skyline(p: Palette, tel: Telemetry) -> str:
+    """Render a 52-week 3D isometric contribution voxel skyline + rhythm HUD."""
+    m = p.mode
+    w, h = 990, 382
+
+    weeks = tel.calendar_weeks[-52:]
+    total_days = sum(len(wk) for wk in weeks) or 365
+    active_avg = tel.total_contributions / max(1, tel.active_days)
+    try:
+        peak_short = datetime.strptime(tel.peak_date[:10], "%Y-%m-%d").strftime("%b %d, %Y")
+    except ValueError:
+        peak_short = tel.peak_date
+
+    day_names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    wd = tel.weekday_totals[:7] if len(tel.weekday_totals) == 7 else [0] * 7
+    max_wd = max(wd) or 1
+    top_day_idx = max(range(7), key=lambda i: wd[i])
+    weekend_sum = wd[0] + wd[6]
+    total_wd_sum = sum(wd) or 1
+    we_pct = round((weekend_sum / total_wd_sum) * 100)
+    wd_pct = 100 - we_pct
+
+    # Left HUD 2x2 KPI tiles
+    kpis = [
+        (22, 68, "12M TOTAL", str(tel.total_contributions), f"{tel.total_commits} commits · {tel.total_prs} PRs", p.text),
+        (190, 68, "PEAK DAY", str(tel.peak_count), peak_short, p.rose),
+        (22, 126, "ACTIVE AVG", f"{active_avg:.1f}/d", f"{tel.active_days} / {total_days} active days", p.cyan),
+        (190, 126, "STREAK", f"{tel.longest_streak}d", f"best · {tel.current_streak}d active", p.mint),
+    ]
+    kpi_svg = []
+    for kx, ky, klabel, kval, ksub, kcol in kpis:
+        kpi_svg.append(
+            f'<rect x="{kx}" y="{ky}" width="158" height="50" rx="8" fill="{p.surface_alt}" stroke="{p.border}"/>'
+            f'<text x="{kx + 11}" y="{ky + 16}" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="{p.text_dim}">{esc(klabel)}</text>'
+            f'<text x="{kx + 146}" y="{ky + 26}" text-anchor="end" font-family="-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif" font-size="18" font-weight="800" fill="{kcol}">{esc(kval)}</text>'
+            f'<text x="{kx + 11}" y="{ky + 41}" font-family="Consolas,monospace" font-size="9.5" fill="{p.text_sub}">{esc(ksub)}</text>'
+        )
+
+    # Weekday rhythm bars
+    rhythm_svg = []
+    for idx, dname in enumerate(day_names):
+        ry = 216 + idx * 18.5
+        cnt = wd[idx]
+        bw = max(6.0, (cnt / max_wd) * 242.0)
+        is_top = idx == top_day_idx
+        bar_col = p.mint if is_top else p.cyan
+        beg = 0.15 + idx * 0.06
+        rhythm_svg.append(
+            f'<text x="22" y="{ry}" font-family="Consolas,monospace" font-size="10.5" font-weight="{"700" if is_top else "400"}" fill="{p.text if is_top else p.text_sub}">{dname}</text>'
+            f'<rect x="58" y="{ry - 8}" width="248" height="7" rx="3.5" fill="{p.track}"/>'
+            f'<rect x="58" y="{ry - 8}" width="0" height="7" rx="3.5" fill="{bar_col}">'
+            f'<animate attributeName="width" from="0" to="{bw:.1f}" begin="{beg:.2f}s" dur="0.7s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.2 1"/>'
+            f'</rect>'
+            f'<text x="348" y="{ry}" text-anchor="end" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="{bar_col if is_top else p.text_dim}">{cnt}</text>'
+        )
+
+    # 3D Isometric Voxel Skyline on right canvas
+    ox, oy = 472.0, 96.0
+    dx, dy = 8.9, 4.1
+    hw, hh = 7.7, 3.55
+    n_weeks = len(weeks)
+
+    # Plinth base wafer slab beneath the 52x7 grid
+    pad = 1.15
+    c00 = (ox - (0 - (-pad)) * dx, oy + (0 - pad) * dy + 5)
+    c10 = (ox + ((n_weeks - 1 + pad) - (-pad)) * dx, oy + ((n_weeks - 1 + pad) - pad) * dy + 5)
+    c11 = (ox + ((n_weeks - 1 + pad) - (6 + pad)) * dx, oy + ((n_weeks - 1 + pad) + (6 + pad)) * dy + 5)
+    c01 = (ox + ((-pad) - (6 + pad)) * dx, oy + ((-pad) + (6 + pad)) * dy + 5)
+    plinth_top = f"{c00[0]:.1f},{c00[1]:.1f} {c10[0]:.1f},{c10[1]:.1f} {c11[0]:.1f},{c11[1]:.1f} {c01[0]:.1f},{c01[1]:.1f}"
+    plinth_l = f"{c01[0]:.1f},{c01[1]:.1f} {c11[0]:.1f},{c11[1]:.1f} {c11[0]:.1f},{c11[1] + 7:.1f} {c01[0]:.1f},{c01[1] + 7:.1f}"
+    plinth_r = f"{c11[0]:.1f},{c11[1]:.1f} {c10[0]:.1f},{c10[1]:.1f} {c10[0]:.1f},{c10[1] + 7:.1f} {c11[0]:.1f},{c11[1] + 7:.1f}"
+
+    if m == "dark":
+        plinth_colors = ("#0d121b", "#090c12", "#06080d")
+        tiers = [
+            ("#151c28", "#101620", "#0b0f17", "#1e293b"),  # 0
+            ("#155e75", "#0e4b60", "#083344", "#22d3ee"),  # 1-2
+            ("#22d3ee", "#0891b2", "#0e7490", "#67e8f9"),  # 3-6
+            ("#34d399", "#10b981", "#047857", "#6ee7b7"),  # 7-18
+            ("#fb7185", "#e11d48", "#9f1239", "#fda4af"),  # 19+
+        ]
+    else:
+        plinth_colors = ("#e2e8f0", "#cbd5e1", "#94a3b8")
+        tiers = [
+            ("#e2e8f0", "#cbd5e1", "#94a3b8", "#cbd5e1"),  # 0
+            ("#7dd3fc", "#38bdf8", "#0284c7", "#0284c7"),  # 1-2
+            ("#22d3ee", "#06b6d4", "#0891b2", "#0e7490"),  # 3-6
+            ("#34d399", "#10b981", "#059669", "#047857"),  # 7-18
+            ("#fb7185", "#e11d48", "#be123c", "#9f1239"),  # 19+
+        ]
+
+    # Collect cells in strict back-to-front isometric painter's order (col + row ascending)
+    cells: list[tuple[int, int, int, str]] = []
+    peak_coords: tuple[float, float, int, str] = (0.0, 0.0, 0, "")
+    for col, wk in enumerate(weeks):
+        for row, (cnt, dstr) in enumerate(wk):
+            cells.append((col + row, col, row, f"{cnt}|{dstr}"))
+
+    cells.sort(key=lambda item: (item[0], item[1]))
+
+    voxels_svg = []
+    for _, col, row, payload in cells:
+        cnt_str, dstr = payload.split("|", 1)
+        cnt = int(cnt_str)
+        cx = ox + (col - row) * dx
+        cy = oy + (col + row) * dy
+        if cnt == 0:
+            vh = 2.2
+            t_col, l_col, r_col, st_col = tiers[0]
+        else:
+            vh = 5.5 + min(74.0, (cnt ** 0.5) * 6.7)
+            tier_idx = 1 if cnt <= 2 else 2 if cnt <= 6 else 3 if cnt <= 18 else 4
+            t_col, l_col, r_col, st_col = tiers[tier_idx]
+        if cnt > peak_coords[2]:
+            peak_coords = (cx, cy - vh - hh, cnt, dstr)
+        voxels_svg.append(
+            _iso_voxel(cx, cy, hw, hh, vh, t_col, l_col, r_col, stroke_c=st_col, delay=0.04 + col * 0.015)
+        )
+
+    # Pulsing beacon above highest peak tower
+    px, py_roof, p_cnt, p_date = peak_coords
+    beacon_svg = ""
+    if p_cnt > 0:
+        b_y = max(38.0, py_roof - 22.0)
+        tag_x = min(870.0, px + 26.0)
+        tag_y = max(36.0, b_y - 4.0)
+        try:
+            p_short = datetime.strptime(p_date[:10], "%Y-%m-%d").strftime("%b %d")
+        except ValueError:
+            p_short = p_date
+        beacon_svg = f"""
+  <line x1="{px:.1f}" y1="{py_roof - 2:.1f}" x2="{px:.1f}" y2="{b_y + 7:.1f}" stroke="{p.rose}" stroke-width="1" stroke-dasharray="2 2"/>
+  <polygon points="{px:.1f},{b_y - 6:.1f} {px + 5:.1f},{b_y:.1f} {px:.1f},{b_y + 6:.1f} {px - 5:.1f},{b_y:.1f}" fill="{p.rose}">
+    <animate attributeName="opacity" values="1;0.35;1" dur="1.8s" repeatCount="indefinite"/>
+  </polygon>
+  <line x1="{px + 6:.1f}" y1="{b_y:.1f}" x2="{tag_x - 4:.1f}" y2="{tag_y:.1f}" stroke="{p.rose}" stroke-width="1" opacity="0.75"/>
+  <rect x="{tag_x - 4:.1f}" y="{tag_y - 13:.1f}" width="118" height="20" rx="5" fill="{p.surface_alt}" stroke="{p.rose}" stroke-opacity="0.8"/>
+  <text x="{tag_x + 55:.1f}" y="{tag_y + 0.5:.1f}" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="{p.rose}">PEAK: {p_cnt} · {esc(p_short)}</text>"""
+
+    # Legend strip (bottom right)
+    leg_labels = [("0", tiers[0][0]), ("1–2", tiers[1][0]), ("3–6", tiers[2][0]), ("7–18", tiers[3][0]), ("19+", tiers[4][0])]
+    leg_svg = []
+    for idx, (ltxt, lcol) in enumerate(leg_labels):
+        lx = 716 + idx * 52
+        leg_svg.append(
+            f'<rect x="{lx}" y="348" width="9" height="9" rx="2" fill="{lcol}"/>'
+            f'<text x="{lx + 13}" y="356" font-family="Consolas,monospace" font-size="9.5" fill="{p.text_dim}">{ltxt}</text>'
+        )
+
+    return f"""<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" xmlns="http://www.w3.org/2000/svg" role="img">
+  <defs>
+    <linearGradient id="skyBg_{m}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="{p.surface}"/>
+      <stop offset="100%" stop-color="{p.bg_a}"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="{w-1}" height="{h-1}" rx="14" fill="url(#skyBg_{m})" stroke="{p.border_accent}" stroke-opacity="0.45"/>
+  {_dither_corner(922, 16, p.cyan, flip_x=True)}
+
+  <!-- Left HUD -->
+  <text x="22" y="34" font-family="Consolas,monospace" font-size="14" font-weight="800" fill="{p.cyan}" letter-spacing="0.6">3D CONTRIBUTION SKYLINE</text>
+  <text x="22" y="51" font-family="Consolas,monospace" font-size="10" fill="{p.text_dim}">52-WEEK ISOMETRIC TOPOLOGY · LIVE GRAPHQL</text>
+
+  {"".join(kpi_svg)}
+
+  <text x="22" y="198" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="{p.cyan}" letter-spacing="0.8">WEEKLY COMMIT RHYTHM</text>
+  {"".join(rhythm_svg)}
+
+  <line x1="22" y1="342" x2="348" y2="342" stroke="{p.border}"/>
+  <text x="22" y="361" font-family="Consolas,monospace" font-size="10" fill="{p.text_sub}">WEEKDAY <tspan fill="{p.text}" font-weight="700">{wd_pct}%</tspan> · WEEKEND <tspan fill="{p.text}" font-weight="700">{we_pct}%</tspan> · TOP: <tspan fill="{p.mint}" font-weight="700">{day_names[top_day_idx].upper()}</tspan></text>
+
+  <!-- Vertical divider -->
+  <line x1="368" y1="22" x2="368" y2="362" stroke="{p.border}"/>
+
+  <!-- Isometric Base Wafer Plinth -->
+  <polygon points="{plinth_l}" fill="{plinth_colors[1]}"/>
+  <polygon points="{plinth_r}" fill="{plinth_colors[2]}"/>
+  <polygon points="{plinth_top}" fill="{plinth_colors[0]}" stroke="{p.border_accent}" stroke-opacity="0.25"/>
+
+  <!-- 3D Voxel Towers -->
+  {"".join(voxels_svg)}
+  {beacon_svg}
+
+  <!-- Legend -->
+  <text x="668" y="356" font-family="Consolas,monospace" font-size="9.5" fill="{p.text_dim}">SCALE:</text>
+  {"".join(leg_svg)}
+</svg>"""
+
+
 def render_readme(tel: Telemetry) -> str:
     feed_rows = [
         "| Date | System | Commit | Change |",
@@ -1038,9 +1287,8 @@ handle: "@AdityaJaiswal440"
 education: B.Tech in AI & Data Science
 university: Gati Shakti Vishwavidyalaya (GSV), Vadodara (Aug 2024 – Jun 2028)
 focus:
+  - Transformers, RAG, Gen-AI, LLMs, Langchains & Agentic Frameworks
   - Explainable AI & Atomic SHAP Alignment
-  - Deterministic 100K-Scale Offline Retrieval & Ranking
-  - Multimodal Mobility AI & Real-Time Spatial Systems
   - Autonomous Code Remediation & Production MLOps
 hackathons:
   - Adobe India Hackathon
@@ -1068,6 +1316,14 @@ off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast
   <source media="(prefers-color-scheme: dark)" srcset="./assets/langs.svg?v=1">
   <source media="(prefers-color-scheme: light)" srcset="./assets/langs-light.svg?v=1">
   <img src="./assets/langs.svg?v=1" alt="Source Code Stack" width="49%">
+</picture>
+
+<br/>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/skyline.svg?v=1">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/skyline-light.svg?v=1">
+  <img src="./assets/skyline.svg?v=1" alt="3D Isometric 52-Week Contribution Skyline" width="100%">
 </picture>
 
 <sub>Auto-synced every 12h via GitHub Actions directly from GitHub GraphQL (no rate-limited third-party Vercel widgets).</sub>
@@ -1177,6 +1433,8 @@ def main() -> None:
         "stats-light.svg": render_stats(LIGHT, tel),
         "langs.svg": render_langs(DARK, tel),
         "langs-light.svg": render_langs(LIGHT, tel),
+        "skyline.svg": render_skyline(DARK, tel),
+        "skyline-light.svg": render_skyline(LIGHT, tel),
         "trophies.svg": render_trophies(DARK, tel),
         "trophies-light.svg": render_trophies(LIGHT, tel),
     }

@@ -36,9 +36,8 @@ handle: "@AdityaJaiswal440"
 education: B.Tech in AI & Data Science
 university: Gati Shakti Vishwavidyalaya (GSV), Vadodara (Aug 2024 – Jun 2028)
 focus:
+  - Transformers, RAG, Gen-AI, LLMs, Langchains & Agentic Frameworks
   - Explainable AI & Atomic SHAP Alignment
-  - Deterministic 100K-Scale Offline Retrieval & Ranking
-  - Multimodal Mobility AI & Real-Time Spatial Systems
   - Autonomous Code Remediation & Production MLOps
 hackathons:
   - Adobe India Hackathon
@@ -66,6 +65,14 @@ off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast
   <source media="(prefers-color-scheme: dark)" srcset="./assets/langs.svg?v=1">
   <source media="(prefers-color-scheme: light)" srcset="./assets/langs-light.svg?v=1">
   <img src="./assets/langs.svg?v=1" alt="Source Code Stack" width="49%">
+</picture>
+
+<br/>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/skyline.svg?v=1">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/skyline-light.svg?v=1">
+  <img src="./assets/skyline.svg?v=1" alt="3D Isometric 52-Week Contribution Skyline" width="100%">
 </picture>
 
 <sub>Auto-synced every 12h via GitHub Actions directly from GitHub GraphQL (no rate-limited third-party Vercel widgets).</sub>
