@@ -36,7 +36,7 @@ handle: "@AdityaJaiswal440"
 education: B.Tech in AI & Data Science
 university: Gati Shakti Vishwavidyalaya (GSV), Vadodara (Aug 2024 – Jun 2028)
 focus:
-  - Transformers, RAG, Gen-AI, LLMs, Langchains & Agentic Frameworks
+  - Transformers, RAG, Gen-AI, LLMs, LangChain & Agentic Frameworks
   - Explainable AI & Atomic SHAP Alignment
   - Autonomous Code Remediation & Production MLOps
 hackathons:
@@ -91,12 +91,14 @@ off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast
 
 ## `> flagship.systems`
 
+<!-- FLAGSHIP_SYSTEMS_START -->
 | System | Role | Architecture &amp; Stack | Verified Impact |
 |---|---|---|---|
-| **[Neral-AI-Platform](https://github.com/AdityaJaiswal440/Neral-AI-Platform)** | Lead Architect | Closes `ColumnTransformer` **Index Displacement** via **Atomic SHAP Alignment** (`get_feature_names_out()` bijection), cost-sensitive XGBoost (`spw=10`), Fail-Closed FastAPI + Streamlit Docker gateway | **99.99% Recall / 96.4% F1** (Aviation) · **84.3% Recall / 0.89 PR-AUC** (E-comm) · [Live App](https://neral-ai.streamlit.app) |
+| **[Neral-AI-Platform](https://github.com/AdityaJaiswal440/Neral-AI-Platform)** | Lead Architect · `1★` | Closes `ColumnTransformer` **Index Displacement** via **Atomic SHAP Alignment** (`get_feature_names_out()` bijection), cost-sensitive XGBoost (`spw=10`), Fail-Closed FastAPI + Streamlit Docker gateway | **99.99% Recall / 96.4% F1** (Aviation) · **84.3% Recall / 0.89 PR-AUC** (E-comm) · [Live App](https://neral-ai.streamlit.app) |
 | **[TensorRank-IndiaRuns](https://github.com/AdityaJaiswal440/TensorRank-IndiaRuns)** | Core Author · `4★` | `rank_bm25` + `all-MiniLM-L6-v2` + HyDE + **RRF (`k=60`)**, **36-rule structural fraud detector**, entity-grounded procedural justifications | Ranks **100,000 candidates** in **&lt;3 min**, CPU-only, `--network none`, **&lt;4–9 GB RAM** |
 | **[Intelligent-Transportation-System-Project](https://github.com/Coder-Aayush26/Intelligent-Transportation-System-Project)** | Major Contributor (**18 commits**) · `3★` | Stage-1 **Gemini Vision + Pillow** screening, **6-factor confidence engine**, **100m Haversine clustering**, proximity radar, consensus resolution, **VAPID Web Push** | Full-stack FastAPI + MongoDB + React 19 GIS platform with **11 test suites** &amp; **2 km** spatial push |
 | **[Self-Maintaining-APIs](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs)** | Deployment Fork | 4-stage YC RFS **API Change Agent** (`Changelog → AST Scan → Minimal Diff → Auto PR`) via Groq/Gemini/Anthropic + SSE; Vercel/Render CORS &amp; routing | End-to-end Stripe `Charge → PaymentIntent` migration with zero-key mock + live PR mode |
+<!-- FLAGSHIP_SYSTEMS_END -->
 
 <br/>
 
@@ -122,7 +124,7 @@ off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast
 ![PyTorch](https://img.shields.io/badge/PyTorch-0b0f17?style=for-the-badge&logo=pytorch&logoColor=fb7185)
 ![XGBoost](https://img.shields.io/badge/XGBoost-0b0f17?style=for-the-badge&logo=xgboost&logoColor=34d399)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-0b0f17?style=for-the-badge&logo=scikitlearn&logoColor=22d3ee)
-![KernelSHAP](https://img.shields.io/badge/KernelSHAP-0b0f17?style=for-the-badge&logoColor=f8fafc)
+![SHAP](https://img.shields.io/badge/SHAP-0b0f17?style=for-the-badge&logoColor=f8fafc)
 ![HuggingFace](https://img.shields.io/badge/HuggingFace-0b0f17?style=for-the-badge&logo=huggingface&logoColor=22d3ee)
 ![Gemini](https://img.shields.io/badge/Gemini_Vision-0b0f17?style=for-the-badge&logo=googlegemini&logoColor=34d399)
 

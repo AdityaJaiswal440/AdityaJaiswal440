@@ -6,11 +6,13 @@ and locally using cached GraphQL/REST snapshots when GITHUB_TOKEN is unset.
 
 from __future__ import annotations
 
+import argparse
 import base64
 import html
 import json
 import math
 import os
+import re
 import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -25,6 +27,15 @@ FLAGSHIP_REPOS = [
     "Coder-Aayush26/Intelligent-Transportation-System-Project",
     "AdityaJaiswal440/Self-Maintaining-APIs",
 ]
+DEFAULT_REPO_STARS = {
+    "AdityaJaiswal440/Neral-AI-Platform": 1,
+    "AdityaJaiswal440/TensorRank-IndiaRuns": 4,
+    "Coder-Aayush26/Intelligent-Transportation-System-Project": 3,
+    "AdityaJaiswal440/Self-Maintaining-APIs": 0,
+}
+DEFAULT_REPO_COMMITS = {
+    "Coder-Aayush26/Intelligent-Transportation-System-Project": 18,
+}
 
 
 @dataclass(frozen=True)
@@ -117,6 +128,8 @@ class Telemetry:
     peak_count: int
     peak_date: str
     flagship_stars: int
+    repo_stars: dict[str, int]
+    repo_commits: dict[str, int]
     languages: list[LangStat]
     recent_commits: list[CommitItem]
     calendar_weeks: list[list[tuple[int, str]]]
@@ -165,6 +178,22 @@ def _gh_rest(url: str, token: str | None = None) -> Any:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _gh_commit_count(repo: str, author: str, token: str | None = None) -> int | None:
+    """Return total commits by `author` in `repo` via GitHub Link pagination header."""
+    headers = {"User-Agent": "AdityaJaiswal440-Profile-Builder"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    url = f"https://api.github.com/repos/{repo}/commits?author={author}&per_page=1"
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        link = resp.headers.get("Link", "")
+        match = re.search(r'[?&]page=(\d+)>;\s*rel="last"', link)
+        if match:
+            return int(match.group(1))
+        data = json.loads(resp.read().decode("utf-8"))
+        return len(data) if isinstance(data, list) else None
+
+
 def fetch_telemetry(stats_cache: Path | None = None, commits_cache: Path | None = None) -> Telemetry:
     token = os.getenv("GITHUB_TOKEN")
     if stats_cache and stats_cache.exists():
@@ -211,10 +240,9 @@ def fetch_telemetry(stats_cache: Path | None = None, commits_cache: Path | None 
     active_days = sum(1 for d in days if d["contributionCount"] > 0)
 
     weekday_totals = [0] * 7
-    for w in weeks_raw:
-        for idx, d in enumerate(w["contributionDays"]):
-            if idx < 7:
-                weekday_totals[idx] += int(d["contributionCount"])
+    for d in days:
+        wd_idx = (datetime.strptime(d["date"][:10], "%Y-%m-%d").weekday() + 1) % 7
+        weekday_totals[wd_idx] += int(d["contributionCount"])
 
     longest, running = 0, 0
     for d in days:
@@ -225,10 +253,11 @@ def fetch_telemetry(stats_cache: Path | None = None, commits_cache: Path | None 
             running = 0
 
     current_streak = 0
-    for d in reversed(days):
+    for idx, d in enumerate(reversed(days)):
         if d["contributionCount"] > 0:
             current_streak += 1
-        elif current_streak == 0:
+        elif idx == 0:
+            # Today may not have commits yet; yesterday still keeps the streak alive.
             continue
         else:
             break
@@ -294,18 +323,24 @@ def fetch_telemetry(stats_cache: Path | None = None, commits_cache: Path | None 
             recent.append(item)
             seen.add(item.repo)
 
-    # Known stars across the 4 flagship projects (TensorRank 4 + ITS 3 + Neral-AI 1 = 8)
-    flagship_stars = 8
+    repo_stars = dict(DEFAULT_REPO_STARS)
+    repo_commits = dict(DEFAULT_REPO_COMMITS)
     if token:
-        star_sum = 0
         for repo in FLAGSHIP_REPOS:
             try:
                 rinfo = _gh_rest(f"https://api.github.com/repos/{repo}", token)
-                star_sum += int(rinfo.get("stargazers_count", 0))
+                repo_stars[repo] = int(rinfo.get("stargazers_count", repo_stars.get(repo, 0)))
             except Exception:
                 pass
-        if star_sum > 0:
-            flagship_stars = star_sum
+        for repo in DEFAULT_REPO_COMMITS:
+            try:
+                cnt = _gh_commit_count(repo, LOGIN, token)
+                if cnt is not None:
+                    repo_commits[repo] = cnt
+            except Exception:
+                pass
+
+    flagship_stars = sum(repo_stars.values())
 
     return Telemetry(
         total_contributions=int(cc["contributionCalendar"]["totalContributions"]),
@@ -318,6 +353,8 @@ def fetch_telemetry(stats_cache: Path | None = None, commits_cache: Path | None 
         peak_count=int(peak_day["contributionCount"]),
         peak_date=str(peak_day["date"]),
         flagship_stars=flagship_stars,
+        repo_stars=repo_stars,
+        repo_commits=repo_commits,
         languages=languages,
         recent_commits=recent,
         calendar_weeks=calendar_weeks,
@@ -353,7 +390,7 @@ def _dither_corner(x0: float, y0: float, color: str, flip_x: bool = False, flip_
     return "\n    ".join(rects)
 
 
-def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_rose: str) -> str:
+def render_banner(p: Palette, tel: Telemetry, b64_banner: str) -> str:
     m = p.mode
     w, h = 1280, 680
 
@@ -381,9 +418,9 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
             f'</rect>'
         )
 
-    # Tech stack pills (2 crisp rows on left column)
-    row1 = ["Python", "XGBoost", "KernelSHAP", "FastAPI", "PyTorch", "MiniLM", "BM25 + RRF"]
-    row2 = ["Gemini Vision", "MongoDB", "Docker", "React 19", "VAPID Push", "HF Spaces"]
+    # Tech stack pills (2 crisp rows on left column — grounded in flagship systems)
+    row1 = ["Atomic SHAP", "TreeExplainer", "Fail-Closed API", "RRF (k=60)", "HyDE + BM25", "MiniLM-L6"]
+    row2 = ["36-Rule Guard", "AST Diff", "Haversine GIS", "Gemini Vision", "VAPID Push", "SSE Auto-PR"]
     # Staggered Tech Pills
     pills_svg = []
     pill_idx = 0
@@ -406,7 +443,7 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
 
     # Code typing lines inside floating terminal (always dark terminal contrast)
     code_lines = [
-        ("# Atomic SHAP Alignment — EAG Closure (Neral-AI v6.1)", "#64748b", 355),
+        ("# Atomic SHAP Alignment — EAG Closure (Neral-AI v6.1)", "#64748b", 420),
         ('cols = [c.split("__")[-1] for c in pre.get_feature_names_out()]', "#22d3ee", 460),
         ("phi  = shap.TreeExplainer(model).shap_values(X_post)", "#f8fafc", 390),
         ("driver = cols[int(np.argmax(phi[0]))]  # zero displacement", "#34d399", 445),
@@ -447,10 +484,10 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
 
     # Rotating roles
     roles = [
-        "> Explainable AI & Atomic SHAP Architect",
-        "> 100K-Scale Offline Retrieval & Ranking Engineer",
+        "> Explainable AI & Atomic SHAP",
+        "> 100K-Scale Offline Retrieval & Ranking",
         "> Multimodal Mobility AI & Spatial Systems Builder",
-        "> Autonomous Code & Self-Maintaining API Engineer",
+        "> Autonomous Code & Self-Maintaining API",
     ]
     roles_svg = []
     for idx, rtext in enumerate(roles):
@@ -490,6 +527,9 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
     <filter id="glow_{m}" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="3.2" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="cyanToRose_{m}" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0.984  0 0 0 0 0.443  0 0 0 0 0.522  0 0 0 1 0"/>
     </filter>
     <mask id="reveal_{m}" maskUnits="userSpaceOnUse" x="836" y="124" width="320" height="320">
       <rect x="836" y="124" width="320" height="0" fill="#ffffff">
@@ -570,7 +610,7 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
       <animate attributeName="opacity" from="0" to="1" begin="0.64s" dur="0.35s" fill="freeze"/>
       <animateTransform attributeName="transform" type="translate" from="-20 0" to="0 0" begin="0.64s" dur="0.4s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.2 1"/>
       <rect x="56" y="448" width="6" height="6" fill="{p.rose}"/>
-      <text x="72" y="455" font-family="Consolas,ui-monospace,monospace" font-size="12.5" fill="{p.text_sub}">Systems: <tspan fill="{p.text}" font-weight="700">ITS Mobility AI</tspan> (18 commits)  ·  <tspan fill="{p.text}" font-weight="700">Self-Maintaining-APIs</tspan></text>
+      <text x="72" y="455" font-family="Consolas,ui-monospace,monospace" font-size="12.5" fill="{p.text_sub}">Systems: <tspan fill="{p.text}" font-weight="700">Real-time crowdsourced platform</tspan>  ·  <tspan fill="{p.text}" font-weight="700">Self-Maintaining-APIs</tspan></text>
     </g>
 
     <!-- Floating Code Window (Bottom Left) -->
@@ -587,12 +627,6 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
     <text x="594" y="574" font-family="Consolas,ui-monospace,monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="{p.cyan}">SIGNAL TELEMETRY</text>
     {"".join(eq_bars)}
 
-    <!-- Right Column: Phosphor Neon Tag -->
-    <text x="996" y="64" text-anchor="middle" font-family="Consolas,ui-monospace,monospace" font-size="17" font-weight="800" letter-spacing="2.2" fill="{p.cyan}" filter="url(#glow_{m})">
-      <animate attributeName="opacity" values="0.9;1;0.45;1;0.9;1" keyTimes="0;0.45;0.48;0.51;0.85;1" dur="6s" repeatCount="indefinite"/>
-      // BUILD REAL CODE • STAY CHILL
-    </text>
-
     <!-- Right CRT 1-Bit Glitch Portrait Frame (always dark CRT screen for crisp 1-bit pixel contrast) -->
     <rect x="804" y="92" width="384" height="432" rx="16" fill="#07090d" stroke="{p.border_accent}" stroke-opacity="0.55" stroke-width="1.5"/>
     <!-- Pixel corner brackets -->
@@ -600,13 +634,13 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
 
     <g clip-path="url(#crtClip_{m})">
       <g mask="url(#reveal_{m})">
-        <!-- Base 1-bit dithered portrait (rose) -->
-        <image x="836" y="124" width="320" height="320" href="{b64_rose}" style="image-rendering:pixelated"/>
+        <!-- Base 1-bit dithered artwork (cyan) -->
+        <image x="836" y="124" width="320" height="320" href="{b64_banner}"/>
         <!-- Chromatic RGB glitch ghost slices flashing cleanly -->
-        <image x="831" y="124" width="320" height="320" href="{b64_cyan}" opacity="0" style="image-rendering:pixelated">
+        <image x="831" y="124" width="320" height="320" href="{b64_banner}" filter="url(#cyanToRose_{m})" opacity="0">
           <animate attributeName="opacity" values="0;0;0.85;0;0.65;0;0" keyTimes="0;0.74;0.755;0.77;0.785;0.80;1" dur="6.2s" repeatCount="indefinite"/>
         </image>
-        <image x="841" y="124" width="320" height="320" href="{b64_rose}" opacity="0" style="image-rendering:pixelated">
+        <image x="841" y="124" width="320" height="320" href="{b64_banner}" opacity="0">
           <animate attributeName="opacity" values="0;0;0.8;0;0.6;0;0" keyTimes="0;0.74;0.755;0.77;0.785;0.80;1" dur="6.2s" repeatCount="indefinite"/>
         </image>
         <!-- Subtle CRT scanlines -->
@@ -649,7 +683,7 @@ def render_banner(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str, b64_
 </svg>"""
 
 
-def render_field_unit(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str) -> str:
+def render_field_unit(p: Palette, tel: Telemetry) -> str:
     """Render an original Teenage-Engineering / 1-bit CRT Pocket AI Field Unit."""
     m = p.mode
     w, h = 680, 356
@@ -725,8 +759,8 @@ def render_field_unit(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str) 
         )
 
     # Dual oscilloscope / chord waveform curves inside OLED screen
-    wave_a = "M 218 192 Q 238 174 258 192 T 298 192 T 338 192 T 378 192 T 418 192 T 458 192 T 498 192"
-    wave_b = "M 218 192 Q 238 210 258 192 T 298 192 T 338 192 T 378 192 T 418 192 T 458 192 T 498 192"
+    wave_a = "M 114 192 Q 130 174 146 192 T 178 192 T 210 192 T 242 192 T 274 192 T 306 192 T 338 192 T 370 192 T 402 192 T 434 192 T 466 192 T 498 192"
+    wave_b = "M 114 192 Q 130 210 146 192 T 178 192 T 210 192 T 242 192 T 274 192 T 306 192 T 338 192 T 370 192 T 402 192 T 434 192 T 466 192 T 498 192"
 
     # Subtle OLED scanlines
     oled_scans = "\n        ".join(
@@ -759,7 +793,6 @@ def render_field_unit(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str) 
       <feGaussianBlur stdDeviation="8"/>
     </filter>
     <clipPath id="oledClip_{m}"><rect x="92" y="72" width="428" height="154" rx="10"/></clipPath>
-    <clipPath id="miniAvClip_{m}"><rect x="106" y="88" width="94" height="94" rx="8"/></clipPath>
   </defs>
 
   <!-- Breathing ground levitation shadow -->
@@ -794,24 +827,15 @@ def render_field_unit(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str) 
     <g clip-path="url(#oledClip_{m})">
       <rect x="92" y="72" width="428" height="154" fill="#05070b"/>
 
-      <!-- 1-Bit portrait thumbnail on OLED left -->
-      <rect x="104" y="86" width="98" height="98" rx="10" fill="none" stroke="#22d3ee" stroke-opacity="0.6" stroke-width="1.5"/>
-      <g clip-path="url(#miniAvClip_{m})">
-        <image x="106" y="88" width="94" height="94" href="{b64_cyan}" style="image-rendering:pixelated"/>
-        <image x="103" y="88" width="94" height="94" href="{b64_cyan}" opacity="0" style="image-rendering:pixelated">
-          <animate attributeName="opacity" values="0;0;0.8;0;0" keyTimes="0;0.82;0.84;0.86;1" dur="5.5s" repeatCount="indefinite"/>
-        </image>
-      </g>
-      <text x="153" y="205" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#22d3ee">1-BIT.RAW</text>
-
       <!-- OLED Live Text Readout -->
-      <text x="218" y="99" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#34d399">● KERNEL READY // GSV-2024-AIDS</text>
-      <text x="218" y="122" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18" font-weight="800" fill="#f8fafc">Aditya Jaiswal</text>
-      <text x="218" y="141" font-family="Consolas,monospace" font-size="11" fill="#94a3b8">@AdityaJaiswal440 · AI &amp; MLOps Engineer</text>
-      <text x="218" y="160" font-family="Consolas,monospace" font-size="10" fill="#22d3ee">{tel.total_contributions} CONTRS · {tel.active_days} ACTIVE DAYS · XAI + RRF</text>
+      <text x="110" y="99" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#34d399">● KERNEL READY // GSV-2024-AIDS</text>
+      <text x="502" y="99" text-anchor="end" font-family="Consolas,monospace" font-size="9.5" font-weight="700" fill="#64748b">[ XAI · RRF · AST ]</text>
+      <text x="110" y="122" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18" font-weight="800" fill="#f8fafc">Aditya Jaiswal</text>
+      <text x="110" y="141" font-family="Consolas,monospace" font-size="11" fill="#94a3b8">@AdityaJaiswal440 · AI &amp; MLOps Engineer</text>
+      <text x="110" y="160" font-family="Consolas,monospace" font-size="10" fill="#22d3ee">{tel.total_contributions} CONTRS · {tel.active_days} ACTIVE DAYS · XAI + RRF</text>
 
       <!-- Dual-trace Oscilloscope / Chord Wave -->
-      <rect x="218" y="170" width="284" height="44" rx="6" fill="#090d14" stroke="#1e293b"/>
+      <rect x="110" y="170" width="392" height="44" rx="6" fill="#090d14" stroke="#1e293b"/>
       <path d="{wave_a}" fill="none" stroke="#22d3ee" stroke-width="1.8" opacity="0.9">
         <animate attributeName="d" values="{wave_a};{wave_b};{wave_a}" dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0.05 0.55 0.95;0.45 0.05 0.55 0.95"/>
       </path>
@@ -857,9 +881,34 @@ def render_field_unit(p: Palette, tel: Telemetry, b64_main: str, b64_cyan: str) 
 </svg>"""
 
 
+def _signal_grade(tel: Telemetry) -> tuple[str, float]:
+    """Compute a deterministic signal grade and SVG ring dashoffset from telemetry."""
+    score = (
+        0.35 * min(1.0, tel.total_contributions / 600.0)
+        + 0.25 * min(1.0, tel.active_days / 100.0)
+        + 0.20 * min(1.0, tel.longest_streak / 14.0)
+        + 0.20 * min(1.0, tel.flagship_stars / 10.0)
+    )
+    if score >= 0.92:
+        grade = "S"
+    elif score >= 0.80:
+        grade = "A+"
+    elif score >= 0.65:
+        grade = "A"
+    elif score >= 0.50:
+        grade = "B+"
+    else:
+        grade = "B"
+    circumference = 238.76
+    fill_ratio = max(0.15, min(0.96, score))
+    dashoffset = circumference * (1.0 - fill_ratio)
+    return grade, dashoffset
+
+
 def render_stats(p: Palette, tel: Telemetry) -> str:
     m = p.mode
     w, h = 480, 236
+    grade, ring_offset = _signal_grade(tel)
     rows = [
         ("⚡", "12M Contributions", str(tel.total_contributions), min(1.0, tel.total_contributions / 800)),
         ("📦", "Total Commits", str(tel.total_commits), min(1.0, tel.total_commits / 750)),
@@ -911,12 +960,12 @@ def render_stats(p: Palette, tel: Telemetry) -> str:
     <circle r="38" fill="none" stroke="{p.track}" stroke-width="8"/>
     <circle r="38" fill="none" stroke="url(#ringG_{m})" stroke-width="8" stroke-linecap="round"
       stroke-dasharray="238.76 238.76" stroke-dashoffset="238.76">
-      <animate attributeName="stroke-dashoffset" from="238.76" to="31.0" begin="0.5s" dur="1.3s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.2 1"/>
+      <animate attributeName="stroke-dashoffset" from="238.76" to="{ring_offset:.1f}" begin="0.5s" dur="1.3s" fill="freeze" calcMode="spline" keySplines="0.2 0.8 0.2 1"/>
     </circle>
   </g>
   <text x="422" y="125" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="22" font-weight="800" fill="{p.text}" opacity="0">
     <animate attributeName="opacity" from="0" to="1" begin="1.5s" dur="0.4s" fill="freeze"/>
-    A+
+    {esc(grade)}
   </text>
   <text x="422" y="142" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" letter-spacing="1.4" fill="{p.text_dim}">SIGNAL</text>
 </svg>"""
@@ -964,10 +1013,14 @@ def render_langs(p: Palette, tel: Telemetry) -> str:
 def render_trophies(p: Palette, tel: Telemetry) -> str:
     m = p.mode
     w, h = 990, 200
+    its_commits = tel.repo_commits.get(
+        "Coder-Aayush26/Intelligent-Transportation-System-Project",
+        DEFAULT_REPO_COMMITS["Coder-Aayush26/Intelligent-Transportation-System-Project"],
+    )
     cards = [
         ("99.99%", "Neral-AI", "Recall · Atomic SHAP", p.cyan),
         ("<3m", "TensorRank", "100K CPU Offline", p.mint),
-        ("18", "ITS Mobility", "Gemini + VAPID Push", p.cyan),
+        (str(its_commits), "ITS Mobility", "Gemini + VAPID Push", p.cyan),
         ("YC RFS", "Self-Maint API", "AST → Auto PR Agent", p.rose),
         ("4x", "Hackathons", "Adobe·India·Tata·Odoo", p.mint),
         (str(tel.total_contributions), "12M Signal", f"{tel.active_days} Active Days", p.cyan),
@@ -1105,7 +1158,7 @@ def render_skyline(p: Palette, tel: Telemetry) -> str:
         )
 
     # 3D Isometric Voxel Skyline on right canvas
-    ox, oy = 472.0, 96.0
+    ox, oy = 472.0, 92.0
     dx, dy = 8.9, 4.1
     hw, hh = 7.7, 3.55
     n_weeks = len(weeks)
@@ -1237,7 +1290,35 @@ def render_skyline(p: Palette, tel: Telemetry) -> str:
 </svg>"""
 
 
-def render_readme(tel: Telemetry) -> str:
+def _star_tag(stars: int) -> str:
+    return f" · `{stars}★`" if stars > 0 else ""
+
+
+def render_flagship_table(tel: Telemetry) -> str:
+    neral_stars = tel.repo_stars.get("AdityaJaiswal440/Neral-AI-Platform", DEFAULT_REPO_STARS["AdityaJaiswal440/Neral-AI-Platform"])
+    tr_stars = tel.repo_stars.get("AdityaJaiswal440/TensorRank-IndiaRuns", DEFAULT_REPO_STARS["AdityaJaiswal440/TensorRank-IndiaRuns"])
+    its_stars = tel.repo_stars.get(
+        "Coder-Aayush26/Intelligent-Transportation-System-Project",
+        DEFAULT_REPO_STARS["Coder-Aayush26/Intelligent-Transportation-System-Project"],
+    )
+    self_stars = tel.repo_stars.get("AdityaJaiswal440/Self-Maintaining-APIs", DEFAULT_REPO_STARS["AdityaJaiswal440/Self-Maintaining-APIs"])
+    its_commits = tel.repo_commits.get(
+        "Coder-Aayush26/Intelligent-Transportation-System-Project",
+        DEFAULT_REPO_COMMITS["Coder-Aayush26/Intelligent-Transportation-System-Project"],
+    )
+    return "\n".join(
+        [
+            "| System | Role | Architecture &amp; Stack | Verified Impact |",
+            "|---|---|---|---|",
+            f"| **[Neral-AI-Platform](https://github.com/AdityaJaiswal440/Neral-AI-Platform)** | Lead Architect{_star_tag(neral_stars)} | Closes `ColumnTransformer` **Index Displacement** via **Atomic SHAP Alignment** (`get_feature_names_out()` bijection), cost-sensitive XGBoost (`spw=10`), Fail-Closed FastAPI + Streamlit Docker gateway | **99.99% Recall / 96.4% F1** (Aviation) · **84.3% Recall / 0.89 PR-AUC** (E-comm) · [Live App](https://neral-ai.streamlit.app) |",
+            f"| **[TensorRank-IndiaRuns](https://github.com/AdityaJaiswal440/TensorRank-IndiaRuns)** | Core Author{_star_tag(tr_stars)} | `rank_bm25` + `all-MiniLM-L6-v2` + HyDE + **RRF (`k=60`)**, **36-rule structural fraud detector**, entity-grounded procedural justifications | Ranks **100,000 candidates** in **&lt;3 min**, CPU-only, `--network none`, **&lt;4–9 GB RAM** |",
+            f"| **[Intelligent-Transportation-System-Project](https://github.com/Coder-Aayush26/Intelligent-Transportation-System-Project)** | Major Contributor (**{its_commits} commits**){_star_tag(its_stars)} | Stage-1 **Gemini Vision + Pillow** screening, **6-factor confidence engine**, **100m Haversine clustering**, proximity radar, consensus resolution, **VAPID Web Push** | Full-stack FastAPI + MongoDB + React 19 GIS platform with **11 test suites** &amp; **2 km** spatial push |",
+            f"| **[Self-Maintaining-APIs](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs)** | Deployment Fork{_star_tag(self_stars)} | 4-stage YC RFS **API Change Agent** (`Changelog → AST Scan → Minimal Diff → Auto PR`) via Groq/Gemini/Anthropic + SSE; Vercel/Render CORS &amp; routing | End-to-end Stripe `Charge → PaymentIntent` migration with zero-key mock + live PR mode |",
+        ]
+    )
+
+
+def render_recent_shipped(tel: Telemetry) -> str:
     feed_rows = [
         "| Date | System | Commit | Change |",
         "| :--- | :--- | :---: | :--- |",
@@ -1247,7 +1328,12 @@ def render_readme(tel: Telemetry) -> str:
             f"| `{c.date}` | **[{c.repo}](https://github.com/{c.full_repo})** | "
             f"[`{c.sha}`](https://github.com/{c.full_repo}/commit/{c.sha}) | {truncate(c.message, 64)} |"
         )
-    feed_md = "\n".join(feed_rows)
+    return "\n".join(feed_rows)
+
+
+def render_readme(tel: Telemetry) -> str:
+    flagship_md = render_flagship_table(tel)
+    feed_md = render_recent_shipped(tel)
 
     return f"""<div align="center">
 
@@ -1287,7 +1373,7 @@ handle: "@AdityaJaiswal440"
 education: B.Tech in AI & Data Science
 university: Gati Shakti Vishwavidyalaya (GSV), Vadodara (Aug 2024 – Jun 2028)
 focus:
-  - Transformers, RAG, Gen-AI, LLMs, Langchains & Agentic Frameworks
+  - Transformers, RAG, Gen-AI, LLMs, LangChain & Agentic Frameworks
   - Explainable AI & Atomic SHAP Alignment
   - Autonomous Code Remediation & Production MLOps
 hackathons:
@@ -1342,12 +1428,9 @@ off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast
 
 ## `> flagship.systems`
 
-| System | Role | Architecture &amp; Stack | Verified Impact |
-|---|---|---|---|
-| **[Neral-AI-Platform](https://github.com/AdityaJaiswal440/Neral-AI-Platform)** | Lead Architect | Closes `ColumnTransformer` **Index Displacement** via **Atomic SHAP Alignment** (`get_feature_names_out()` bijection), cost-sensitive XGBoost (`spw=10`), Fail-Closed FastAPI + Streamlit Docker gateway | **99.99% Recall / 96.4% F1** (Aviation) · **84.3% Recall / 0.89 PR-AUC** (E-comm) · [Live App](https://neral-ai.streamlit.app) |
-| **[TensorRank-IndiaRuns](https://github.com/AdityaJaiswal440/TensorRank-IndiaRuns)** | Core Author · `4★` | `rank_bm25` + `all-MiniLM-L6-v2` + HyDE + **RRF (`k=60`)**, **36-rule structural fraud detector**, entity-grounded procedural justifications | Ranks **100,000 candidates** in **&lt;3 min**, CPU-only, `--network none`, **&lt;4–9 GB RAM** |
-| **[Intelligent-Transportation-System-Project](https://github.com/Coder-Aayush26/Intelligent-Transportation-System-Project)** | Major Contributor (**18 commits**) · `3★` | Stage-1 **Gemini Vision + Pillow** screening, **6-factor confidence engine**, **100m Haversine clustering**, proximity radar, consensus resolution, **VAPID Web Push** | Full-stack FastAPI + MongoDB + React 19 GIS platform with **11 test suites** &amp; **2 km** spatial push |
-| **[Self-Maintaining-APIs](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs)** | Deployment Fork | 4-stage YC RFS **API Change Agent** (`Changelog → AST Scan → Minimal Diff → Auto PR`) via Groq/Gemini/Anthropic + SSE; Vercel/Render CORS &amp; routing | End-to-end Stripe `Charge → PaymentIntent` migration with zero-key mock + live PR mode |
+<!-- FLAGSHIP_SYSTEMS_START -->
+{flagship_md}
+<!-- FLAGSHIP_SYSTEMS_END -->
 
 <br/>
 
@@ -1368,7 +1451,7 @@ off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast
 ![PyTorch](https://img.shields.io/badge/PyTorch-0b0f17?style=for-the-badge&logo=pytorch&logoColor=fb7185)
 ![XGBoost](https://img.shields.io/badge/XGBoost-0b0f17?style=for-the-badge&logo=xgboost&logoColor=34d399)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-0b0f17?style=for-the-badge&logo=scikitlearn&logoColor=22d3ee)
-![KernelSHAP](https://img.shields.io/badge/KernelSHAP-0b0f17?style=for-the-badge&logoColor=f8fafc)
+![SHAP](https://img.shields.io/badge/SHAP-0b0f17?style=for-the-badge&logoColor=f8fafc)
 ![HuggingFace](https://img.shields.io/badge/HuggingFace-0b0f17?style=for-the-badge&logo=huggingface&logoColor=22d3ee)
 ![Gemini](https://img.shields.io/badge/Gemini_Vision-0b0f17?style=for-the-badge&logo=googlegemini&logoColor=34d399)
 
@@ -1405,7 +1488,37 @@ off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast
 """
 
 
+def _replace_marker_block(text: str, start_marker: str, end_marker: str, body: str) -> tuple[str, bool]:
+    """Replace content between HTML comment markers while preserving surrounding edits."""
+    pattern = re.compile(rf"({re.escape(start_marker)}\n).*?(\n{re.escape(end_marker)})", re.DOTALL)
+    updated, count = pattern.subn(lambda m: f"{m.group(1)}{body}{m.group(2)}", text, count=1)
+    return updated, count > 0
+
+
+def update_readme(readme_path: Path, tel: Telemetry, full_readme: bool = False) -> None:
+    if full_readme or not readme_path.exists():
+        readme_path.write_text(render_readme(tel), encoding="utf-8")
+        return
+
+    current = readme_path.read_text(encoding="utf-8")
+    updated, has_recent = _replace_marker_block(
+        current, "<!-- RECENT_SHIPPED_START -->", "<!-- RECENT_SHIPPED_END -->", render_recent_shipped(tel)
+    )
+    if not has_recent:
+        readme_path.write_text(render_readme(tel), encoding="utf-8")
+        return
+
+    updated, _ = _replace_marker_block(
+        updated, "<!-- FLAGSHIP_SYSTEMS_START -->", "<!-- FLAGSHIP_SYSTEMS_END -->", render_flagship_table(tel)
+    )
+    readme_path.write_text(updated, encoding="utf-8")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Build profile SVGs and update README.md telemetry blocks.")
+    parser.add_argument("--full-readme", action="store_true", help="Regenerate the entire README.md template.")
+    args = parser.parse_args()
+
     root = Path(__file__).resolve().parent.parent
     assets_src = root / "assets_src"
     assets_out = root / "assets"
@@ -1420,15 +1533,13 @@ def main() -> None:
 
     tel = fetch_telemetry(stats_cache=stats_cache, commits_cache=commits_cache)
 
-    b64_main = _b64_png(assets_src / "avatar_1bit.png")
-    b64_cyan = _b64_png(assets_src / "avatar_cyan.png")
-    b64_rose = _b64_png(assets_src / "avatar_rose.png")
+    b64_banner = _b64_png(assets_src / "banner_cyan.png")
 
     outputs = {
-        "banner.svg": render_banner(DARK, tel, b64_main, b64_cyan, b64_rose),
-        "banner-light.svg": render_banner(LIGHT, tel, b64_main, b64_cyan, b64_rose),
-        "field-unit.svg": render_field_unit(DARK, tel, b64_main, b64_cyan),
-        "field-unit-light.svg": render_field_unit(LIGHT, tel, b64_main, b64_cyan),
+        "banner.svg": render_banner(DARK, tel, b64_banner),
+        "banner-light.svg": render_banner(LIGHT, tel, b64_banner),
+        "field-unit.svg": render_field_unit(DARK, tel),
+        "field-unit-light.svg": render_field_unit(LIGHT, tel),
         "stats.svg": render_stats(DARK, tel),
         "stats-light.svg": render_stats(LIGHT, tel),
         "langs.svg": render_langs(DARK, tel),
@@ -1445,8 +1556,8 @@ def main() -> None:
         out_path.write_text(svg_text, encoding="utf-8")
         print(f"Wrote {fname} ({len(svg_text):,} bytes)")
 
-    (root / "README.md").write_text(render_readme(tel), encoding="utf-8")
-    print("Wrote README.md")
+    update_readme(root / "README.md", tel, full_readme=args.full_readme)
+    print("Updated README.md" if not args.full_readme else "Wrote full README.md")
 
 
 if __name__ == "__main__":
