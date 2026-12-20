@@ -107,7 +107,7 @@ off_the_clock: Vocalist, guitarist, song-writer, composer and biggest enthusiast
 <!-- RECENT_SHIPPED_START -->
 | Date | System | Commit | Change |
 | :--- | :--- | :---: | :--- |
-| `2026-12-19` | **[Self-Maintaining-APIs](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs)** | [`ab43e6d`](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs/commit/ab43e6d) | Merge pull request #1 from AdityaJaiswal440/feature/verification |
+| `2026-12-20` | **[Self-Maintaining-APIs](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs)** | [`37cf8cc`](https://github.com/AdityaJaiswal440/Self-Maintaining-APIs/commit/37cf8cc) | Wire CLI verify flow and add S01-S10 and O06-O07 fixtures |
 | `2026-11-20` | **[Intelligent-Transportation-System-Project](https://github.com/Coder-Aayush26/Intelligent-Transportation-System-Project)** | [`2065a04`](https://github.com/Coder-Aayush26/Intelligent-Transportation-System-Project/commit/2065a04) | feat: implement multi-citizen consensus resolution, authority o… |
 | `2026-06-27` | **[TensorRank-IndiaRuns](https://github.com/AdityaJaiswal440/TensorRank-IndiaRuns)** | [`5477ea8`](https://github.com/AdityaJaiswal440/TensorRank-IndiaRuns/commit/5477ea8) | fix: enforce recent production coding constraints and optimize… |
 | `2026-04-20` | **[Neral-AI-Platform](https://github.com/AdityaJaiswal440/Neral-AI-Platform)** | [`d2d234c`](https://github.com/AdityaJaiswal440/Neral-AI-Platform/commit/d2d234c) | docs: add deployment/LinkedIn URLs and update license to Apache… |
